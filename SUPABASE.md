@@ -2,6 +2,27 @@
 
 ## Supabase 적용
 
+빈 DB에 처음 설치할 때는 SQL Editor에서 아래 순서대로 각 파일을 한 번씩 실행합니다. 순서가 맞지 않으면 `stock_summary` 뷰 컬럼 충돌(`cannot drop columns from view`)이 발생할 수 있으므로 순서를 지키고, 설치 후에는 이 파일들을 다시 실행하지 마세요.
+
+0. `supabase/schema.sql`
+1. `supabase/fifo.sql`
+2. `supabase/item-asset-classification.sql`
+3. `supabase/classification-value-management-edit.sql`
+4. `supabase/procurement-schema.sql`
+5. `supabase/classification-procurement-workflow.sql`
+6. `supabase/vendor-management.sql`
+7. `supabase/edit-records.sql`
+8. `supabase/product-info-controls.sql`
+9. `supabase/sales-order-vendor.sql`
+10. `supabase/sales-order-groups.sql`
+11. `supabase/product-type-and-edit-rules.sql`
+12. `supabase/product-size.sql`
+13. `supabase/product-code-entries.sql`
+14. `supabase/product-name-label.sql`
+15. `supabase/sales-status-workflow.sql`
+
+기존 프로젝트를 업데이트할 때는 아래 안내를 따르세요. 기존 설치본에 최신 `schema.sql`을 다시 실행하는 방법도 이 문단에 그대로 적용됩니다.
+
 Supabase 프로젝트의 **SQL Editor**에서 최신 `supabase/schema.sql` 전체를 실행합니다. 기존 로그인 방식으로 설정한 프로젝트도 같은 파일을 다시 실행하면 됩니다. 기존 재고는 유지됩니다.
 
 새 기초·입고·출고 화면을 사용하려면 이후 **최신 `supabase/fifo.sql`**을 실행하세요. 기존 로그인 권한 함수는 유지하면서 FIFO 전용 테이블·조회 뷰·트랜잭션 함수 및 품목정보 등록 RPC를 설정하며, 기존 설치본에는 품목 색상·단위 컬럼을 추가합니다. 기존 품목의 단위는 `EA(개)`로 초기화됩니다. 기초재고와 입고는 `기본정보 → 품목정보`에 등록된 품번만 허용하고 등록된 단위를 거래마다 공통 적용합니다. 이미 기본 설정을 완료한 프로젝트도 최신 `fifo.sql` 전체를 다시 실행하세요. 새 화면의 입력 규칙은 [FIFO.md](FIFO.md)를 참고하세요.

@@ -2031,7 +2031,7 @@ function renderProductCodeSelects(){
     const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='선택';select.append(placeholder);
     productCodeEntriesOf(groupKey).forEach(entry=>{
       const option=document.createElement('option');
-      option.value=isName?entry.code:entry.label;
+      option.value=entry.label;
       option.textContent=isName?`${entry.label} (${entry.code})`:entry.label;
       option.dataset.code=entry.code;
       select.append(option);
@@ -2052,7 +2052,7 @@ function refreshProductCode({warn=false}={}){
     return;
   }
   const code=window.productCode.buildProductCode(codes);
-  $('info_product_name').value=window.productCode.buildProductName(codes.namePrefix,codes.namePart);
+  $('info_product_name').value=window.productCode.buildProductName($('info_name_prefix').value,$('info_name_part').value);
   $('info_product_code').value=code;
   $('info_specification').value=window.productCode.buildSpecification(code);
   if(!warn)return;
@@ -2061,9 +2061,8 @@ function refreshProductCode({warn=false}={}){
 }
 function fillProductInfoPicks(item){
   const [namePrefix='',namePart=''] = String(item.product_name||'').split('_');
-  const blankIfPlaceholder=value=>value==='OO'?'':value;
-  ensureSelectOption($('info_name_prefix'),blankIfPlaceholder(namePrefix));
-  ensureSelectOption($('info_name_part'),blankIfPlaceholder(namePart));
+  ensureSelectOption($('info_name_prefix'),namePrefix);
+  ensureSelectOption($('info_name_part'),namePart);
   ensureSelectOption($('info_product_type'),item.product_type);
   ensureSelectOption($('info_size'),item.size);
   ensureSelectOption($('info_color'),item.color);
@@ -2303,6 +2302,7 @@ function readProductCodeEntryInput(groupKey=activeProductCodeGroup){
   const code=$(`pce-code-${groupKey}`).value.trim().toUpperCase(),label=$(`pce-label-${groupKey}`).value.trim();
   if(!/^[A-Z0-9]{2}$/.test(code)){status.textContent='코드는 영문 또는 숫자 2자리로 입력하세요.';return null;}
   if(!label){status.textContent='항목명을 입력하세요.';return null;}
+  if(groupKey.startsWith('name_')&&label.includes('_')){status.textContent='품명 항목명에는 _를 사용할 수 없습니다. _는 품명 1·2자리와 3·4자리 항목명을 구분하는 데 사용됩니다.';return null;}
   return {groupKey,code,label};
 }
 function duplicateProductCodeMessage({groupKey,code,label},exceptId=''){

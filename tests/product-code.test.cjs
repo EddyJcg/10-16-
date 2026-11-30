@@ -20,10 +20,11 @@ test('규격은 IS- 접두사를 붙인 품번이다', () => {
   assert.equal(buildSpecification(''), '');
 });
 
-test('품명은 1·2자리와 3·4자리를 언더스코어로 연결하고 다시 분리할 수 있다', () => {
-  assert.equal(buildProductName('TS', 'HL'), 'TS_HL');
-  assert.deepEqual(parseProductName('TS_HL'), { namePrefix: 'TS', namePart: 'HL' });
+test('품명은 품명 1·2자리와 3·4자리 항목명을 언더스코어로 연결하고 다시 분리할 수 있다', () => {
+  assert.equal(buildProductName('T-SHIRT', 'Heart Lace'), 'T-SHIRT_Heart Lace');
+  assert.deepEqual(parseProductName('T-SHIRT_Heart Lace'), { namePrefix: 'T-SHIRT', namePart: 'Heart Lace' });
   assert.equal(parseProductName('TSHL'), null);
+  assert.equal(buildProductName('T-SHIRT', ''), '');
 });
 
 test('두 글자가 아니거나 영문·숫자가 아닌 자리는 거부한다', () => {

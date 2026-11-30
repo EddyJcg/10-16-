@@ -55,16 +55,24 @@ test('sales order import reports missing columns and all invalid rows before add
 
 test('product import generates 품번 and 규격 from entry labels and ignores a 품번 column',async()=>{
   const workbook=await workbookWith(['품번','품목자산분류','재고자산종류','품명','제품유형','재질','색상','SIZE','단위','적정재고'],[
-    ['IGNORED','원자재','원자재','TS_HL','가방','철','Black','100x200','EA(개)',10],
-    ['IGNORED','원자재','원자재','','','','','','EA(개)',0]
+    ['IGNORED','원자재','원자재','TS_HL','가방','철','Black','100x200','EA(개)',10]
   ]);
   const result=parseProductImportWorkbook(workbook,classifications,[],units,codeEntries);
 
   assert.deepEqual(result.errors,[]);
   assert.deepEqual(result.rows.map(row=>[row.product_code,row.specification,row.product_name,row.size]),[
-    ['TSHL-FS0103','IS-TSHL-FS0103','TS_HL','100x200'],
-    ['OOOO-OOOOOO','IS-OOOO-OOOOOO','OO_OO','']
+    ['TSHL-FS0103','IS-TSHL-FS0103','TS_HL','100x200']
   ]);
+});
+
+test('product import rejects a blank 품명',async()=>{
+  const workbook=await workbookWith(['품목자산분류','재고자산종류','품명','제품유형','재질','색상','SIZE','단위','적정재고'],[
+    ['원자재','원자재','','','','','','EA(개)',0]
+  ]);
+  const result=parseProductImportWorkbook(workbook,classifications,[],units,codeEntries);
+
+  assert.equal(result.rows.length,0);
+  assert.match(result.errors[0],/품명 누락/);
 });
 
 test('product import rejects 품명, 제품유형, SIZE and 색상 values that are not registered entries',async()=>{

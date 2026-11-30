@@ -154,13 +154,14 @@ function parseProductImportWorkbook(workbook,classifications,existingItems,units
       if(!entry)codeErrors.push(`등록된 ${name}이(가) 아님`);
       return entry?entry.code:null;
     };
-    const hasCode=(groupKey,code)=>codeEntries.some(entry=>entry.group_key===groupKey&&entry.code===code);
-    let namePrefix='',namePart='';
-    if(values.product_name){
+    let namePrefixCode='',namePartCode='';
+    if(!values.product_name)codeErrors.push('품명 누락');
+    else{
       const parsedName=codeRules.parseProductName(values.product_name);
-      if(!parsedName||!hasCode('name_prefix',parsedName.namePrefix)||!hasCode('name_part',parsedName.namePart))
-        codeErrors.push('등록된 품명이 아님(XX_XX 형식의 품명 코드 사용)');
-      else({namePrefix,namePart}=parsedName);
+      const prefixEntry=parsedName&&codeEntries.find(entry=>entry.group_key==='name_prefix'&&entry.label===parsedName.namePrefix);
+      const partEntry=parsedName&&codeEntries.find(entry=>entry.group_key==='name_part'&&entry.label===parsedName.namePart);
+      if(!prefixEntry||!partEntry)codeErrors.push('등록된 품명이 아님(품명 1·2자리 항목명_품명 3·4자리 항목명 형식 사용)');
+      else{namePrefixCode=prefixEntry.code;namePartCode=partEntry.code;}
     }
     const productTypeCode=codeFor('product_type',values.product_type,'제품유형');
     const sizeCode=codeFor('size',values.size,'SIZE');
@@ -168,8 +169,8 @@ function parseProductImportWorkbook(workbook,classifications,existingItems,units
 
     let productCode='',productName='',specification='';
     if(!codeErrors.length){
-      productCode=codeRules.buildProductCode({namePrefix,namePart,productType:productTypeCode,size:sizeCode,color:colorCode});
-      productName=codeRules.buildProductName(namePrefix,namePart);
+      productCode=codeRules.buildProductCode({namePrefix:namePrefixCode,namePart:namePartCode,productType:productTypeCode,size:sizeCode,color:colorCode});
+      productName=values.product_name;
       specification=codeRules.buildSpecification(productCode);
       if(knownCodes.has(productCode))rowErrors.push('이미 등록된 품번');
       if(seenCodes.has(productCode))rowErrors.push('파일 안에 중복된 품번');

@@ -11,8 +11,10 @@ function normalizeSegment(value) {
   return text;
 }
 
-function buildProductName(namePrefix, namePart) {
-  return normalizeSegment(namePrefix) + '_' + normalizeSegment(namePart);
+function buildProductName(namePrefixLabel, namePartLabel) {
+  const prefix = String(namePrefixLabel ?? '').trim();
+  const part = String(namePartLabel ?? '').trim();
+  return prefix && part ? prefix + '_' + part : '';
 }
 
 function buildProductCode({ namePrefix, namePart, productType, size, color }) {
@@ -25,8 +27,8 @@ function buildSpecification(productCode) {
 }
 
 function parseProductName(productName) {
-  const match = /^([A-Z0-9]{2})_([A-Z0-9]{2})$/.exec(String(productName ?? '').trim().toUpperCase());
-  return match ? { namePrefix: match[1], namePart: match[2] } : null;
+  const parts = String(productName ?? '').trim().split('_');
+  return parts.length === 2 && parts[0] && parts[1] ? { namePrefix: parts[0], namePart: parts[1] } : null;
 }
 
 const api = { buildProductName, buildProductCode, buildSpecification, parseProductName };
